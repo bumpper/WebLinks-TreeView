@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="SHORTCUT ICON" href="favicon.png" />
-    <title>WebLinks TreeView</title>
+    <title>WebLinks - Save Your Bookmarks as an Interactive HTML File</title>
     
     <!-- Enhanced Meta Tags -->
     <meta name="Rating" content="general" />
-    <meta name="DESCRIPTION" content="Generate a web-based folder structured hierarchy of your browsers exported bookmarks or favorite saved web page address URL's." />
-    <meta name="KEYWORDS" content="Bookmarks, Favorites, Treeview, Tree, View, Hierarchy, Folder, Structure" />
+    <meta name="DESCRIPTION" content="Free bookmark manager that saves your browser bookmarks as an interactive HTML file. Import bookmarks or favorites from Chrome, Edge, Firefox, Brave, Opera, or Safari, browse them in a folder tree with a split-pane preview, edit and organize them, and export one self-contained bookmarks page you can open offline or host on any web server." />
+    <meta name="KEYWORDS" content="save bookmarks as HTML, bookmarks HTML file, interactive bookmarks page, standalone bookmarks file, bookmark manager, bookmark organizer, bookmarks treeview, browser bookmarks, favorites viewer, export bookmarks HTML, import bookmarks, Chrome bookmarks, Edge favorites, Firefox bookmarks, Brave bookmarks, Opera bookmarks, Safari bookmarks, host bookmarks online, offline bookmarks, organize bookmarks, free bookmark tool" />
     <meta name="author" content="Radius.Center" />
     <meta name="distribution" content="Global" />
     <meta name="robots" content="FOLLOW,INDEX" />
@@ -18,16 +18,16 @@
     <link rel="canonical" href="https://radius.center/weblinks/weblinks.html">
     
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Generate your own web-based Bookmarks.">
-    <meta property="og:description" content="Generate a web-based folder structured hierarchy of your browsers exported bookmarks or favorite saved web page address URL's.">
+    <meta property="og:title" content="WebLinks - Save Your Bookmarks as an Interactive HTML File">
+    <meta property="og:description" content="Import your browser's bookmarks or favorites, browse them in a searchable folder tree, preview links side by side, and save everything as one interactive HTML file you can host anywhere.">
     <meta property="og:url" content="https://radius.center/weblinks/weblinks.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Radius.Center">
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Generate your own web-based Bookmarks.">
-    <meta name="twitter:description" content="Generate your own web-based Bookmarks that can be uploaded to your own web server for easy access later.">
+    <meta name="twitter:title" content="WebLinks - Save Bookmarks as an Interactive HTML File">
+    <meta name="twitter:description" content="Import browser bookmarks, browse them as a folder tree with a side-by-side preview, and save them as one interactive HTML file.">
     
     <!-- Language and Hreflang -->
     <meta name="language" content="en">
@@ -38,11 +38,15 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "WebLinks TreeView",
-      "description": "Generate a web-based folder structured hierarchy of your browsers exported bookmarks or favorite saved web page address URL's.",
+      "name": "WebLinks Bookmark Manager",
+      "alternateName": "WebLinks TreeView",
+      "description": "Free web-based bookmark manager that imports exported browser bookmarks or favorites into a searchable folder tree and saves them as a single interactive, self-contained HTML file that can be opened offline or hosted on any web server.",
       "url": "https://radius.center/weblinks/weblinks.html",
-      "applicationCategory": "Entertainment",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Bookmark Manager",
       "operatingSystem": "Web Browser",
+      "browserRequirements": "Requires JavaScript. Works in Chrome, Edge, Firefox, Brave, Opera, and Safari.",
+      "isAccessibleForFree": true,
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -53,8 +57,17 @@
         "name": "Radius.Center",
         "url": "https://radius.center"
       },
-      "keywords": ["Links", "URL's", "Favorites", "Bookmarks", "WebLinks"],
-      "genre": ["Links", "URL's", "Favorites", "Bookmarks", "WebLinks"]
+      "featureList": [
+        "Import bookmarks from Chrome, Edge, Firefox, Brave, Opera, and Safari",
+        "Folder tree view of bookmarks and favorites",
+        "Split-pane preview of bookmarked pages",
+        "Search, edit, organize, tag, and reorder bookmarks",
+        "Save all bookmarks as one interactive, self-contained HTML file",
+        "Open the saved bookmarks file offline or host it on any web server",
+        "Edit and re-upload the saved bookmarks file later"
+      ],
+      "keywords": ["save bookmarks as HTML", "interactive bookmarks page", "bookmarks HTML file", "bookmark manager", "bookmarks treeview", "export bookmarks HTML", "host bookmarks online"],
+      "genre": ["Bookmarks", "Favorites", "Productivity", "Utilities"]
     }
     </script>
     
@@ -77,7 +90,19 @@
         body.dark-mode {
             background-color: #1a1a1a;
         }
+        .seo-title {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
         .split-container {
+            position: relative;
             display: flex;
             height: 100vh;
             width: 100vw;
@@ -189,11 +214,20 @@
         .dark-mode .url-go { color: #bbbbbb; }
         .dark-mode .url-go:hover { color: #7bd88f; }
         .divider {
+            flex: 0 0 auto;
             width: 6px;
             background: #ccc;
             cursor: ew-resize;
             z-index: 10;
+            touch-action: none;
             transition: background 0.2s;
+        }
+        /* Covers both iframes while dragging so they cannot swallow mouse events. */
+        .drag-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 100;
+            cursor: ew-resize;
         }
         .divider:hover, .divider.dragging {
             background: #888;
@@ -390,16 +424,17 @@
         }
         .sync-provider {
             padding: 9px 10px;
-            border: 1px solid #d0d0d0;
-            border-radius: 6px;
-            background: #f7f7f7;
-            color: inherit;
-            font: inherit;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #f0f0f0;
+            color: #333;
+            font: bold 13px Arial, sans-serif;
             text-align: left;
             cursor: pointer;
+            transition: background-color 0.3s;
         }
         .sync-provider:hover {
-            border-color: #0078d4;
+            background: #e0e0e0;
         }
         .sync-provider.selected {
             border-color: #0078d4;
@@ -407,8 +442,14 @@
             background: #eef6ff;
         }
         .dark-mode .sync-provider {
-            background: #2f2f31;
-            border-color: #4a4a4d;
+            background: #444;
+            color: #fff;
+            border: 1px solid #555;
+            border-top-color: #888;
+            border-left-color: #888;
+        }
+        .dark-mode .sync-provider:hover {
+            background: #555;
         }
         .dark-mode .sync-provider.selected {
             background: #1d3a52;
@@ -447,29 +488,42 @@
             min-width: 0;
             height: 28px;
             padding: 3px 8px;
-            border: 1px solid #c8c8c8;
+            border: 1px solid #ccc;
             border-radius: 4px;
-            background: #ffffff;
-            color: inherit;
-            font: inherit;
+            background: #f0f0f0;
+            color: #333;
+            font: bold 13px Arial, sans-serif;
         }
         .dark-mode .sync-folder input {
-            background: #1f1f1f;
-            border-color: #555555;
-            color: #f0f0f0;
+            background: #444;
+            border: 1px solid #555;
+            border-top-color: #888;
+            border-left-color: #888;
+            color: #fff;
         }
         .sync-folder .primary-btn {
             flex: 0 0 auto;
             padding: 6px 12px;
-            border: 0;
+            border: 1px solid #ccc;
             border-radius: 4px;
-            background: #0078d4;
-            color: #ffffff;
-            font: inherit;
+            background: #f0f0f0;
+            color: #333;
+            font: bold 13px Arial, sans-serif;
             cursor: pointer;
+            transition: background-color 0.3s;
         }
         .sync-folder .primary-btn:hover {
-            background: #006cbe;
+            background: #e0e0e0;
+        }
+        .dark-mode .sync-folder .primary-btn {
+            background: #444;
+            color: #fff;
+            border: 1px solid #555;
+            border-top-color: #888;
+            border-left-color: #888;
+        }
+        .dark-mode .sync-folder .primary-btn:hover {
+            background: #555;
         }
         .sync-status {
             min-height: 18px;
@@ -496,9 +550,11 @@
     </style>
 </head>
 <body>
+    <h1 class="seo-title">WebLinks &ndash; Save Your Browser Bookmarks as an Interactive HTML File</h1>
     <div class="split-container" id="splitContainer">
         <iframe src="treeview.html" class="frame left-frame" id="leftFrame" name="leftFrame" title="Treeview"></iframe>
-        <div class="divider" id="divider"></div>
+        <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="Resize bookmark panel"></div>
+        <div class="drag-shield" id="dragShield" hidden></div>
         <div class="right-pane">
             <div class="url-bar">
                 <button id="url-back" class="url-nav" type="button" title="Back" aria-label="Back" disabled>
@@ -557,36 +613,44 @@
     <script src="bookmarks.js?v=6"></script>
 
     <script>
-        // Restore divider position from localStorage
+        // Divider drag
         const divider = document.getElementById('divider');
         const leftFrame = document.getElementById('leftFrame');
         const splitContainer = document.getElementById('splitContainer');
+        const dragShield = document.getElementById('dragShield');
         let isDragging = false;
         function setLeftFrameWidth(px) {
             leftFrame.style.width = px + 'px';
         }
         setLeftFrameWidth(350);
-        divider.addEventListener('mousedown', function(e) {
-            isDragging = true;
-            divider.classList.add('dragging');
-            document.body.style.cursor = 'ew-resize';
-        });
-        document.addEventListener('mousemove', function(e) {
+        function moveDivider(e) {
             if (!isDragging) return;
             const minWidth = 100;
-            const maxWidth = splitContainer.offsetWidth * 0.5;
+            const maxWidth = splitContainer.clientWidth * 0.5;
             let newWidth = e.clientX - splitContainer.getBoundingClientRect().left;
             if (newWidth < minWidth) newWidth = minWidth;
             if (newWidth > maxWidth) newWidth = maxWidth;
-            setLeftFrameWidth(newWidth);
+            setLeftFrameWidth(Math.round(newWidth));
+        }
+        function endDividerDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            divider.classList.remove('dragging');
+            dragShield.hidden = true;
+            document.body.style.cursor = '';
+        }
+        divider.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            isDragging = true;
+            divider.classList.add('dragging');
+            dragShield.hidden = false;
+            document.body.style.cursor = 'ew-resize';
         });
-        document.addEventListener('mouseup', function(e) {
-            if (isDragging) {
-                isDragging = false;
-                divider.classList.remove('dragging');
-                document.body.style.cursor = '';
-            }
-        });
+        document.addEventListener('pointermove', moveDivider);
+        document.addEventListener('pointerup', endDividerDrag);
+        document.addEventListener('pointercancel', endDividerDrag);
+        window.addEventListener('blur', endDividerDrag);
 
         // Right-panel URL bar
         const urlInput = document.getElementById('url-input');
