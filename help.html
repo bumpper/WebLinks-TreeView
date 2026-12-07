@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebLinks Help - Import, Organize, and Save Browser Bookmarks as an HTML File</title>
+  <meta name="rating" content="general">
+  <meta name="author" content="Radius.Center">
+  <meta name="description" content="Simple instructions for WebLinks: import bookmarks or favorites from Chrome, Edge, Firefox, Brave, Opera, or Safari, browse them in a folder tree with a side-by-side preview, edit and organize them, and save everything as one interactive HTML file.">
+  <meta name="keywords" content="WebLinks help, how to use bookmark manager, import browser bookmarks, save bookmarks as HTML, bookmark tree, export bookmarks file">
+  <meta name="robots" content="FOLLOW,INDEX">
+  <link rel="canonical" href="https://radius.center/weblinks/help.html">
+  <meta property="og:title" content="WebLinks Help - Import, Organize, and Save Bookmarks as HTML">
+  <meta property="og:description" content="Learn how to import browser bookmarks, browse them as a folder tree, and save them as one interactive HTML file.">
+  <meta property="og:url" content="https://radius.center/weblinks/help.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Radius.Center">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="WebLinks Help">
+  <meta name="twitter:description" content="How to import, organize, preview, and save your browser bookmarks as one interactive HTML file.">
+  <link rel="SHORTCUT ICON" href="favicon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --panel-2: #f6f8fb;
+      --ink: #1f2430;
+      --muted: #556176;
+      --faint: #8590a3;
+      --line: #dbe1ea;
+      --line-2: #c4ccd9;
+      --accent: #0078d4;
+      --accent-soft: rgba(0, 120, 212, 0.09);
+      --accent-ink: #0063b1;
+      --warn-bg: rgba(255, 170, 0, 0.11);
+      --warn-line: #d99a00;
+      --ok-bg: rgba(30, 142, 62, 0.09);
+      --ok-line: #1e8e3e;
+      --radius: 14px;
+    }
+    body.dark-mode {
+      color-scheme: dark;
+      --bg: #10161d;
+      --panel: #1a222c;
+      --panel-2: #151c25;
+      --ink: #e8edf4;
+      --muted: #a6b2c2;
+      --faint: #7c8899;
+      --line: #2a3542;
+      --line-2: #394656;
+      --accent: #6cb6ff;
+      --accent-soft: rgba(108, 182, 255, 0.12);
+      --accent-ink: #9ecbff;
+      --warn-bg: rgba(255, 190, 60, 0.10);
+      --warn-line: #c99a2e;
+      --ok-bg: rgba(123, 216, 143, 0.09);
+      --ok-line: #7bd88f;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      padding: 28px 16px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .toggle-switch {
+      position: relative;
+      flex: none;
+      width: 50px;
+      height: 25px;
+      padding: 0;
+      border: 0;
+      border-radius: 25px;
+      background: #cccccc;
+      cursor: pointer;
+      transition: background 0.3s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.dark-mode .toggle-switch { background: #0078d4; }
+    .toggle-switch::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s;
+      z-index: 1;
+    }
+    body.dark-mode .toggle-switch::before { transform: translateX(25px); }
+    .toggle-switch .mode-icon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .toggle-switch .sun { right: 6px; color: #e6b800; }
+    .toggle-switch .moon { left: 6px; color: #ffffff; }
+    .toggle-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 28px 24px;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5.2vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    .tagline { margin: 0; color: var(--muted); font-size: 17px; max-width: 62ch; }
+
+    .hero-art {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .hero-tile {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 66px;
+      background: var(--panel-2);
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      color: var(--accent);
+    }
+    .hero-tile svg { width: 28px; height: 28px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .chips li {
+      padding: 5px 12px;
+      border: 1px solid var(--line-2);
+      border-radius: 999px;
+      background: var(--panel-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    section.card {
+      margin-top: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 28px 18px;
+    }
+    section.accent-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    h2 {
+      margin: 0 0 14px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    h3 { margin: 22px 0 8px; font-size: 16.5px; }
+    p { margin: 0 0 14px; }
+    ul { margin: 0 0 14px; padding-left: 20px; }
+    li { margin: 0 0 6px; }
+    a { color: var(--accent-ink); }
+    a:hover { text-decoration: none; }
+    .purpose { font-size: 17px; }
+
+    ol.steps { list-style: none; counter-reset: step; margin: 6px 0 2px; padding: 0; }
+    ol.steps li {
+      counter-increment: step;
+      position: relative;
+      margin: 0 0 16px;
+      padding: 4px 0 0 52px;
+    }
+    ol.steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    ol.steps strong { color: var(--accent-ink); }
+
+    .notice {
+      margin: 12px 0 6px;
+      padding: 14px 18px;
+      background: var(--warn-bg);
+      border-left: 5px solid var(--warn-line);
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .notice p { margin: 0; }
+    .notice + .notice { margin-top: 10px; }
+    .notice.ok { background: var(--ok-bg); border-left-color: var(--ok-line); }
+
+    .tool-list { display: grid; gap: 10px; margin: 6px 0 16px; }
+    .tool-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-2);
+    }
+    .tool-icon {
+      flex: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+      color: var(--accent-ink);
+    }
+    .tool-icon svg { width: 19px; height: 19px; }
+    .tool-item strong { display: block; font-size: 15.5px; margin-bottom: 2px; }
+    .tool-item span { display: block; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+
+    table { width: 100%; margin: 6px 0 12px; border-collapse: collapse; font-size: 15px; }
+    th, td {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    td .yes { color: var(--ok-line); font-weight: 700; }
+    td .no { color: var(--warn-line); font-weight: 700; }
+
+    .sidenote {
+      margin: 14px 0 8px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .sidenote strong { color: var(--accent-ink); }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 16px;
+      margin-bottom: 10px;
+      background: var(--panel-2);
+    }
+    details summary {
+      cursor: pointer;
+      padding: 12px 0;
+      font-weight: 600;
+      font-size: 15.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after { content: "+"; color: var(--accent-ink); font-weight: 700; }
+    details[open] summary::after { content: "\2212"; }
+    details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    details p { font-size: 15px; color: var(--muted); }
+    details p:last-child { margin-bottom: 14px; }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--line-2);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--panel-2);
+      font: 600 12.5px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .footer-cta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 3px 0 var(--accent-ink), 0 5px 12px rgba(0, 0, 0, 0.15);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-ink); }
+    .btn-primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line-2);
+      background: var(--panel);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent-ink); }
+    .footer-note { font-size: 12.5px; color: var(--faint); }
+    footer { margin-top: 26px; text-align: center; font-size: 12.5px; color: var(--faint); }
+
+    @media (max-width: 600px), (pointer: coarse) {
+      body { padding-top: 16px; }
+      .hero, section.card { padding: 20px 18px 14px; }
+      .toggle-switch { width: 64px; height: 38px; border-radius: 38px; }
+      .toggle-switch::before { top: 3px; left: 2px; width: 30px; height: 30px; }
+      body.dark-mode .toggle-switch::before { transform: translateX(28px); }
+      .toggle-switch .mode-icon { width: 17px; height: 17px; }
+      .toggle-switch .sun { right: 9px; }
+      .toggle-switch .moon { left: 9px; }
+      .back-btn { padding: 10px 14px; font-size: 15px; min-height: 44px; }
+      ol.steps li { padding-left: 50px; }
+      .hero-tile { width: 48px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topline">
+    <a class="back-btn" id="backLink" href="weblinks.html">&#8592; WebLinks</a>
+    <button id="themeToggle" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+      <svg class="mode-icon sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8a1 1 0 0 1 1 1V5a1 1 0 0 1-2 0V2.8a1 1 0 0 1 1-1zm0 16.2a1 1 0 0 1 1 1v2.2a1 1 0 0 1-2 0V19a1 1 0 0 1 1-1zM1.8 12a1 1 0 0 1 1-1H5a1 1 0 0 1 0 2H2.8a1 1 0 0 1-1-1zm16.2 0a1 1 0 0 1 1-1h2.2a1 1 0 0 1 0 2H19a1 1 0 0 1-1-1zM4.4 4.4a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 1 1-1.4 1.4L4.4 5.8a1 1 0 0 1 0-1.4zm12.2 12.2a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1-1.4 1.4l-1.6-1.6a1 1 0 0 1 0-1.4zm3-12.2a1 1 0 0 1 0 1.4l-1.6 1.6a1 1 0 1 1-1.4-1.4l1.6-1.6a1 1 0 0 1 1.4 0zM7.4 16.6a1 1 0 0 1 0 1.4L5.8 19.6a1 1 0 0 1-1.4-1.4l1.6-1.6a1 1 0 0 1 1.4 0z"/></svg>
+      <svg class="mode-icon moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 14.6a8.6 8.6 0 0 1-10.9-10.9 8.7 8.7 0 1 0 10.9 10.9z"/></svg>
+    </button>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">WebLinks &middot; Help</p>
+    <h1>Your bookmarks, saved as one interactive web page</h1>
+    <p class="tagline">WebLinks takes the bookmarks file your browser exports and turns it into a searchable folder tree you can browse with a side-by-side preview, clean up, and save as a single HTML file that works offline or on your own website.</p>
+    <div class="hero-art" aria-hidden="true">
+      <span class="hero-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v14.6l-7-4.4-7 4.4z"/></svg></span>
+      <span class="hero-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2.5h6.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
+      <span class="hero-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>
+      <span class="hero-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10.5l4 4 4-4"/><path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/></svg></span>
+      <span class="hero-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg></span>
+    </div>
+    <ul class="chips">
+      <li>Chrome &middot; Edge &middot; Firefox</li>
+      <li>Brave &middot; Opera &middot; Safari</li>
+      <li>Folder tree + search</li>
+      <li>Split-pane preview</li>
+      <li>Saves as one HTML file</li>
+    </ul>
+  </header>
+
+  <section class="card" id="start">
+    <h2>Start here: four simple steps</h2>
+    <p class="purpose">WebLinks does not replace your browser's bookmarks &mdash; it works on a copy. The flow is always the same: export a file from your browser, bring it here, tidy it up, then save your own interactive bookmarks page.</p>
+    <ol class="steps">
+      <li><strong>Export your bookmarks from the browser.</strong> In Chrome, Edge, Firefox, Brave, Opera, or Safari, open the bookmark manager and choose <em>Export bookmarks</em> (or <em>Export favorites</em> in Edge). The right panel of WebLinks walks through each browser with screenshots.</li>
+      <li><strong>Upload the file.</strong> Press <em>Choose File</em> in the right panel, or drag the file onto the page. WebLinks accepts the <code>.html</code> file browsers export and Firefox's <code>.json</code> backup.</li>
+      <li><strong>Browse on the left, preview on the right.</strong> Click a folder to open it, and click a bookmark's name to show the page in the right panel. The little pop-out icon on a row opens that bookmark in a new tab instead.</li>
+      <li><strong>Save your work.</strong> Press the download button in the left toolbar to get <code>bookmarks.html</code> &mdash; one interactive page containing your tree. Open it offline, put it on your website, and re-upload it here whenever you want to keep editing.</li>
+    </ol>
+    <div class="notice">
+      <p><strong>Your browser is untouched.</strong> Uploading, editing, and clearing inside WebLinks only affects the imported copy in this browser. Your real bookmarks and favorites stay exactly where they are.</p>
+    </div>
+    <div class="notice ok">
+      <p><strong>Keep the saved file.</strong> The tree you see lives in this browser's local storage. Downloading <code>bookmarks.html</code> is your backup &mdash; if site data is ever cleared, re-upload that file and you are back exactly where you left off.</p>
+    </div>
+  </section>
+
+  <section class="card" id="left-panel">
+    <h2>The left panel: your bookmark tree</h2>
+    <p>Every bookmark appears as a row inside its folder. Folders open and close with the triangle beside them, and a search box at the bottom filters by name, address, or tag as you type.</p>
+
+    <h3>Toolbar buttons, left to right</h3>
+    <div class="tool-list">
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+        <div><strong>Clear all bookmarks</strong><span>Empties the tree in this browser so you can start over. Downloaded files are not affected.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10.5V2.5"/><path d="M5 5.5l3-3 3 3"/><path d="M2.5 10v2.5c0 .6.4 1 1 1h9c.6 0 1-.4 1-1V10"/></svg></span>
+        <div><strong>Upload bookmarks file</strong><span>The same as the Choose File button: load an exported <code>.html</code> or Firefox <code>.json</code> file.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8"/><path d="M5 7.5l3 3 3-3"/><path d="M2.5 11v1.5c0 .6.4 1 1 1h9c.6 0 1-.4 1-1V11"/></svg></span>
+        <div><strong>Download bookmarks.html</strong><span>Saves your edited tree as one interactive HTML file. This is the file you host on the web or keep as a personal copy.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 7.4a5.5 5.5 0 0 1 9.6-3.3"/><path d="M12.4 2.2v2.6H9.8"/><path d="M13.4 8.6a5.5 5.5 0 0 1-9.6 3.3"/><path d="M3.6 13.8v-2.6h2.6"/></svg></span>
+        <div><strong>Sync bookmarks</strong><span>Connects a cloud folder and keeps the saved <code>bookmarks.html</code> there in step with this browser. Optional &mdash; see <a href="#sync">Keep it in sync</a> below.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.7 8.6v4.1c0 .5-.4.9-.9.9H3.2c-.5 0-.9-.4-.9-.9V4.2c0-.5.4-.9.9-.9h4.1"/><path d="M9.3 2.3h4.4v4.4"/><path d="M13.7 2.3L7.6 8.4"/></svg></span>
+        <div><strong>Open in new tabs</strong><span>A toggle for opening bookmarks in separate browser tabs. It always starts off when the page loads.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5l4 4 4-4"/><path d="M4 3.5l4 4 4-4"/></svg></span>
+        <div><strong>Expand all folders</strong><span>Opens every folder in the tree so the whole hierarchy is visible at once.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5l4-4 4 4"/><path d="M4 12.5l4-4 4 4"/></svg></span>
+        <div><strong>Collapse all folders</strong><span>Closes every folder, leaving just the top level &mdash; handy for large imports.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4L4.5 8l4 4"/><path d="M12.5 4l-4 4 4 4"/></svg></span>
+        <div><strong>Collapse panel</strong><span>Shrinks this panel to the narrow strip you see at the far left; press the arrow again to bring it back.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></span>
+        <div><strong>Search</strong><span>The box at the bottom filters the tree instantly. Tags you add in the bookmark editor are searched too.</span></div>
+      </div>
+    </div>
+
+    <h3>Adding and editing rows</h3>
+    <ul>
+      <li><strong>Green plus rows</strong> appear at the top level and inside each folder. They open the Bookmark Properties dialog for a new bookmark, folder, or separator.</li>
+      <li><strong>Pencil buttons</strong> on each row open the same dialog for that row &mdash; so anything can be renamed, re-tagged, converted between bookmark and folder, or deleted.</li>
+      <li><strong>Tags</strong> are a comma-separated list (for example <em>games, news</em>). They do not change the link; they just make search smarter.</li>
+      <li><strong>Separators</strong> draw a horizontal line in the tree, useful for grouping related bookmarks without making a folder.</li>
+    </ul>
+    <p>The divider between the two panels can be dragged left or right to give either side more room.</p>
+  </section>
+
+  <section class="card" id="right-panel">
+    <h2>The right panel: preview and the address bar</h2>
+    <h3>Uploading and exporting</h3>
+    <p>On a fresh visit the right panel shows the import card: <em>Choose File</em>, drag and drop, and a link to an <em>Example File</em> if you just want to try the app. Below the card are collapsible per-browser instructions with the menus to click.</p>
+
+    <h3>Address bar buttons, left to right</h3>
+    <div class="tool-list">
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H4"/><path d="M7.6 3.6L3.2 8l4.4 4.4"/></svg></span>
+        <div><strong>Back</strong><span>Returns to the previous page you viewed in this panel. It keeps a history for the session and greys out when there is nowhere to go back to.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 7.6L8 3.1l5.6 4.5"/><path d="M3.9 7v5.9h8.2V7"/></svg></span>
+        <div><strong>Home</strong><span>Shows the import and export instructions again (the page you land on when WebLinks first opens).</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v14.6l-7-4.4-7 4.4z"/></svg></span>
+        <div><strong>Bookmark</strong><span>Opens the Bookmark Properties dialog with the name and address of whatever the right panel is currently showing &mdash; one click to keep a page you just previewed.</span></div>
+      </div>
+      <div class="tool-item">
+        <span class="tool-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9"/><path d="M8.5 4.5L12 8l-3.5 3.5"/></svg></span>
+        <div><strong>Go</strong><span>Loads the address you typed. Pressing <kbd>Enter</kbd> in the address field does the same thing.</span></div>
+      </div>
+    </div>
+    <p>Type an address like <code>example.com</code> and WebLinks adds <code>https://</code> for you. Web addresses, local files, and <code>mailto:</code> links are accepted; other schemes are rejected with a red underline.</p>
+    <div class="notice">
+      <p><strong>Some pages refuse to be embedded.</strong> Many sites block being shown inside another page. If the preview stays blank or shows a refusal message, use the pop-out icon on the bookmark row to open it in a normal tab.</p>
+    </div>
+  </section>
+
+  <section class="card accent-card" id="save">
+    <h2>Save your bookmarks as one interactive HTML file</h2>
+    <p>This is the part that makes WebLinks different from a bookmark manager built into a browser. Press <strong>Download bookmarks.html</strong> and you get a <em>single, self-contained web page</em> that contains your whole tree.</p>
+    <table>
+      <thead>
+        <tr><th>What you can do with the saved file</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Keep it on your computer</td><td>Double-click it like any web page. The tree, search, folder expand/collapse, editor, and dark mode all work offline.</td></tr>
+        <tr><td>Put it on a website</td><td>Upload the file to any web host or static site. Visitors get your curated bookmarks with no server code involved.</td></tr>
+        <tr><td>Share it</td><td>It is one portable file &mdash; attach it to an email or copy it to a USB drive and it still works.</td></tr>
+        <tr><td>Keep editing it</td><td>Upload the saved file back into WebLinks at any time, make changes, and download a fresh copy.</td></tr>
+      </tbody>
+    </table>
+    <div class="sidenote">
+      <p><strong>Uploading is not importing into your browser.</strong> WebLinks has no way to write back into Chrome, Edge, Firefox, or Safari. The saved HTML page is your output; your browser's own bookmark list is never modified.</p>
+    </div>
+    <p>If you re-export your browser bookmarks later, you can upload that new file too &mdash; but note it replaces the tree in WebLinks. Download the current tree first if you have edits you want to keep.</p>
+  </section>
+
+  <section class="card" id="sync">
+    <h2>Optional: keep your saved file in sync</h2>
+    <p>The sync button connects WebLinks to a folder in a cloud drive (OneDrive, Google Drive, pCloud, Proton Drive) or any local folder. WebLinks keeps a <code>bookmarks.html</code> inside that folder up to date, so the copy on your website or in your backup folder follows your edits.</p>
+    <ul>
+      <li>The first time, choose your provider, then press <strong>Choose folder&hellip;</strong> and pick the folder. The folder name is remembered for next time.</li>
+      <li>On later syncs the browser may ask permission to use the folder again &mdash; that is the security model, not an error.</li>
+      <li>If both copies changed, the newer one wins, and WebLinks tells you which direction it went.</li>
+      <li>Sync needs the File System Access API, which currently means desktop <strong>Chrome, Edge, Brave, or Opera</strong>. Firefox and Safari do not offer folder access; on those browsers, use <em>Download</em> instead.</li>
+    </ul>
+    <p>Nothing is uploaded to Radius.Center. The file moves only between this browser and the folder you picked, through your cloud provider's own sync.</p>
+  </section>
+
+  <section class="card" id="tips">
+    <h2>Tips for a tidy tree</h2>
+    <ul>
+      <li><strong>Try the Example File first.</strong> The link under the import card loads a sample tree so you can experiment without touching your real bookmarks.</li>
+      <li><strong>Search beats scrolling.</strong> Add a few tags while editing, then type two letters in the search box to pull them up.</li>
+      <li><strong>Use separators sparingly.</strong> One line between topic groups reads better than a line between every row.</li>
+      <li><strong>Give the left panel room.</strong> Drag the divider when a folder name or address is cut off.</li>
+      <li><strong>Dark mode is shared.</strong> The switch follows you between the two panels and is remembered on this device.</li>
+      <li><strong>Pop-out is per visit.</strong> The new-tabs toggle resets to off every time the page loads, so a stray click will not flood your browser with tabs.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>Common questions</h2>
+    <details>
+      <summary>Does WebLinks change my browser's bookmarks?</summary>
+      <p>No. It only reads the file you export and keeps its own copy in this browser. Your browser's bookmark manager is never written to.</p>
+    </details>
+    <details>
+      <summary>Where is my tree stored?</summary>
+      <p>In this browser's local storage, on this device only. Clearing site data for radius.center removes it, which is why keeping a downloaded <code>bookmarks.html</code> matters.</p>
+    </details>
+    <details>
+      <summary>Is anything sent to a server?</summary>
+      <p>Not unless you ask for it. The one exception is the automatic name for a new bookmark: for sites that hide their title, WebLinks asks a public reader service (microlink.io, then r.jina.ai) for the page title, so that address is sent to that service. You can always type the name yourself.</p>
+    </details>
+    <details>
+      <summary>Which file types can I upload?</summary>
+      <p>The <code>.html</code> file that browsers export (Edge calls them favorites), and Firefox's <code>.json</code> backup. Other formats are not recognized.</p>
+    </details>
+    <details>
+      <summary>Why does a page show a blank preview or an error?</summary>
+      <p>Some sites forbid being displayed inside another page, and some require a sign-in that the preview cannot share. Open those with the pop-out icon on the bookmark row.</p>
+    </details>
+    <details>
+      <summary>Why do I not see the sync button working?</summary>
+      <p>Folder sync needs a Chromium-based desktop browser. If your browser cannot open folders, WebLinks falls back to the download button &mdash; save the file yourself and copy it to your cloud folder.</p>
+    </details>
+    <details>
+      <summary>Is WebLinks free?</summary>
+      <p>Yes. There is no account and no cost. Bookmarks stay on your device except when you explicitly save them to a folder or host the file yourself.</p>
+    </details>
+  </section>
+
+  <div class="footer-cta">
+    <a class="btn-primary" href="weblinks.html">Open WebLinks &#8594;</a>
+    <a class="btn-secondary" href="preview.html">How to export from each browser</a>
+    <span class="footer-note">Bookmarks stay in this browser unless you save them.</span>
+  </div>
+
+  <footer>Turn your bookmarks into a page you own.</footer>
+</div>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('themeToggle');
+    var body = document.body;
+
+    function apply(dark) {
+      body.classList.toggle('dark-mode', dark);
+      toggle.classList.toggle('active', dark);
+      toggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+    }
+
+    apply(localStorage.getItem('darkMode') === 'true');
+
+    function flip() {
+      var dark = !body.classList.contains('dark-mode');
+      apply(dark);
+      try { localStorage.setItem('darkMode', dark); } catch (err) {}
+    }
+
+    toggle.addEventListener('click', flip);
+    toggle.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        flip();
+      }
+    });
+
+    // Inside the right frame, go back to whatever was showing there;
+    // opened on its own, fall back to the app.
+    var back = document.getElementById('backLink');
+    back.addEventListener('click', function (e) {
+      if (history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
