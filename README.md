@@ -24,7 +24,7 @@ Current version: **1.5.0** — see [Version history](#version-history) and the [
 - **Dark mode**, a draggable divider between panels, and a collapsible left panel.
 - **Private by default** &mdash; everything stays in your browser unless you save or sync a file.
 - **Android app** &mdash; `weblinks.apk` packages the live site as a Trusted Web Activity (see [Android app](#android-app))
-- **iOS app** &mdash; the sibling `../weblinks-ios/` project wraps the live site in a WKWebView for building `weblinks.ipa` on macOS (see [iOS app](#ios-app))
+- **iOS app** &mdash; the gitignored `weblinks-ios/` project wraps the live site in a WKWebView for building `weblinks.ipa` on macOS (see [iOS app](#ios-app))
 - **Self-host installer** &mdash; `INSTALL.sh` (macOS/Linux) and `INSTALL.ps1` (Windows) fetch the latest version from GitHub into a local web server (see [Self-host installer](#self-host-installer))
 
 ## Quick start
@@ -92,7 +92,7 @@ Some sites forbid being displayed inside another page; if a preview stays blank,
 | `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows |
 | `img/` | Icons and screenshots used by the app |
 
-The packaging build projects live beside this folder, outside the public repo: `../weblinks-android/` (TWA generator, Gradle build, signing keystore) and `../weblinks-ios/` (XcodeGen WKWebView project for macOS).
+The packaging build projects live inside this folder but are gitignored so they stay out of the public repo: `weblinks-android/` (TWA generator, Gradle build, signing keystore) and `weblinks-ios/` (WKWebView Xcode project for macOS).
 
 ## Development
 
@@ -115,7 +115,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 1. `VERSION`
 2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the version history table
 3. The version badge at the top of `help.html`, the `app-version` meta tags in `weblinks.html` and `help.html`, and `softwareVersion` in the `weblinks.html` JSON-LD
-4. The Android `versionName` / `versionCode` (via `../weblinks-android/build-apk.sh`, which reads `VERSION`) and the iOS build (via `../weblinks-ios/build-ipa.sh` on macOS)
+4. The Android `versionName` / `versionCode` (via `weblinks-android/build-apk.sh`, which reads `VERSION`) and the iOS build (via `weblinks-ios/build-ipa.sh` on macOS)
 
 | Version | Date | Changes |
 | --- | --- | --- |
@@ -132,13 +132,13 @@ Earlier versions are reconstructed from the repository history before versioning
 
 `weblinks.apk` in this folder is an Android Trusted Web Activity (TWA) that opens the live app at <https://radius.center/weblinks/weblinks.html> full screen. It is versioned with the web app: `versionName` = `VERSION`, `versionCode` = `major*10000 + minor*100 + patch` (1.5.0 → 10500).
 
-The build project lives in the sibling folder `../weblinks-android/` (kept out of this public repo because it holds the signing keystore). To repackage after a web update: bump `VERSION`, then run `../weblinks-android/build-apk.sh` from Git Bash — it regenerates the TWA project, builds, aligns and signs the APK, verifies the signature, refreshes `../weblinks-android/assetlinks.json` and copies the new `weblinks.apk` here. Publish `manifest.json`, `icons/` and `weblinks.apk` with the web files. The certificate SHA-256 in `../weblinks-android/assetlinks.json` must be listed in `https://radius.center/.well-known/assetlinks.json` (merged alongside any existing entries) so Android opens the app standalone instead of in a browser tab.
+The build project lives in the gitignored `weblinks-android/` folder inside this one (kept out of the public repo because it holds the signing keystore). To repackage after a web update: bump `VERSION`, then run `weblinks-android/build-apk.sh` from Git Bash — it regenerates the TWA project, builds, aligns and signs the APK, verifies the signature, refreshes `weblinks-android/assetlinks.json` and copies the new `weblinks.apk` here. Publish `manifest.json`, `icons/` and `weblinks.apk` with the web files. The certificate SHA-256 in `weblinks-android/assetlinks.json` must be listed in `https://radius.center/.well-known/assetlinks.json` (merged alongside any existing entries) so Android opens the app standalone instead of in a browser tab.
 
 To install: open <https://radius.center/weblinks/weblinks.apk> on the phone, or `adb install -r weblinks.apk`.
 
 ## iOS app
 
-`.ipa` files can only be built on macOS with Xcode. The sibling folder `../weblinks-ios/` holds a WKWebView wrapper project (XcodeGen + Swift) that loads the live app full screen. On a Mac, run `../weblinks-ios/build-ipa.sh` (requires Xcode, XcodeGen, and an Apple Developer Team ID) to produce `weblinks.ipa` here with the same version and build number scheme (currently 1.5.0, build 10500). `weblinks.ipa` is added to this folder once it has been built on a Mac. On iPhone and iPad the web app can also be installed straight from Safari via **Share → Add to Home Screen** (it ships `manifest.json` and `icons/`).
+`.ipa` files can only be built on macOS with Xcode, so the build is skipped on Windows/Linux. The gitignored `weblinks-ios/` folder holds a checked-in Xcode project (a Swift WKWebView wrapper) that loads the live app full screen and hands bookmark exports (such as "Download bookmarks.html") to the iOS share sheet. On a Mac, run `weblinks-ios/build-ipa.sh` (requires Xcode; no XcodeGen needed) to produce `weblinks.ipa` here with the same version and build number scheme (currently 1.5.0, build 10500). The script builds an unsigned device IPA; sign it with Xcode or a sideloading tool to install. `weblinks.ipa` is added to this folder once it has been built on a Mac. On iPhone and iPad the web app can also be installed straight from Safari via **Share → Add to Home Screen** (it ships `manifest.json` and `icons/`).
 
 ## Self-host installer
 
