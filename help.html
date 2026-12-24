@@ -9,6 +9,7 @@
   <meta name="description" content="Simple instructions for WebLinks: import bookmarks or favorites from Chrome, Edge, Firefox, Brave, Opera, or Safari, browse them in a folder tree with a side-by-side preview, edit and organize them, and save everything as one interactive HTML file.">
   <meta name="keywords" content="WebLinks help, how to use bookmark manager, import browser bookmarks, save bookmarks as HTML, bookmark tree, export bookmarks file">
   <meta name="robots" content="FOLLOW,INDEX">
+  <meta name="app-version" content="1.5.0">
   <link rel="canonical" href="https://radius.center/weblinks/help.html">
   <meta name="language" content="en">
   <link rel="alternate" hreflang="en" href="https://radius.center/weblinks/help.html">
@@ -121,6 +122,8 @@
   }
   </script>
   <link rel="SHORTCUT ICON" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <style>
     :root {
       color-scheme: light;
@@ -234,6 +237,18 @@
     .toggle-switch .moon { left: 6px; color: #ffffff; }
     .toggle-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    .version {
+      display: inline-block;
+      margin: 0 0 8px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+    }
     .hero {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -501,6 +516,7 @@
 
   <header class="hero">
     <p class="eyebrow">WebLinks &middot; Help</p>
+    <p class="version">Version 1.5.0</p>
     <h1>Your bookmarks, saved as one interactive web page</h1>
     <p class="tagline">WebLinks takes the bookmarks file your browser exports and turns it into a searchable folder tree you can browse with a side-by-side preview, clean up, and save as a single HTML file that works offline or on your own website.</p>
     <div class="hero-art" aria-hidden="true">

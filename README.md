@@ -8,6 +8,8 @@ WebLinks is a no-build static app: plain HTML, CSS, and JavaScript with no serve
 - **Help page:** https://radius.center/weblinks/help.html
 - **How to export from each browser:** https://radius.center/weblinks/preview.html
 
+Current version: **1.5.0** — see [Version history](#version-history) and the [version badge on the help page](https://radius.center/weblinks/help.html).
+
 > WebLinks never modifies your browser's bookmarks. It works on an imported copy.
 
 ## Features
@@ -21,6 +23,9 @@ WebLinks is a no-build static app: plain HTML, CSS, and JavaScript with no serve
 - **Optional cloud sync** &mdash; keep the saved `bookmarks.html` in a OneDrive, Google Drive, pCloud, Proton Drive, or local folder up to date (Chromium-based browsers).
 - **Dark mode**, a draggable divider between panels, and a collapsible left panel.
 - **Private by default** &mdash; everything stays in your browser unless you save or sync a file.
+- **Android app** &mdash; `weblinks.apk` packages the live site as a Trusted Web Activity (see [Android app](#android-app))
+- **iOS app** &mdash; the sibling `../weblinks-ios/` project wraps the live site in a WKWebView for building `weblinks.ipa` on macOS (see [iOS app](#ios-app))
+- **Self-host installer** &mdash; `INSTALL.sh` (macOS/Linux) and `INSTALL.ps1` (Windows) fetch the latest version from GitHub into a local web server (see [Self-host installer](#self-host-installer))
 
 ## Quick start
 
@@ -81,7 +86,13 @@ Some sites forbid being displayed inside another page; if a preview stays blank,
 | `help.html` | Help page (quick start, controls guide, FAQ) |
 | `bookmarks.js` | Shared parsing, rendering, standalone export, and sync helpers |
 | `bookmarks.html` | Example/sample export used by the "Example File" link |
+| `VERSION` | Current version number (source of truth) |
+| `manifest.json`, `icons/` | Web app manifest and icons (PWA, Android and iOS wrappers) |
+| `weblinks.apk` | Android app (Trusted Web Activity) |
+| `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows |
 | `img/` | Icons and screenshots used by the app |
+
+The packaging build projects live beside this folder, outside the public repo: `../weblinks-android/` (TWA generator, Gradle build, signing keystore) and `../weblinks-ios/` (XcodeGen WKWebView project for macOS).
 
 ## Development
 
@@ -94,6 +105,48 @@ python -m http.server 8000
 ```
 
 Deploying means uploading the HTML, JavaScript, and `img/` assets to any static web server.
+
+`weblinks.html` and `help.html` carry `app-version` meta tags matching `VERSION`; `help.html` shows the version as a badge at the top of the page.
+
+## Version history
+
+Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor version, fixes and housekeeping bump the patch version. `VERSION` is the source of truth. On every update, the same number must be updated in all of these places:
+
+1. `VERSION`
+2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the version history table
+3. The version badge at the top of `help.html`, the `app-version` meta tags in `weblinks.html` and `help.html`, and `softwareVersion` in the `weblinks.html` JSON-LD
+4. The Android `versionName` / `versionCode` (via `../weblinks-android/build-apk.sh`, which reads `VERSION`) and the iOS build (via `../weblinks-ios/build-ipa.sh` on macOS)
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| 1.0.0 | 2026-11-15 | First working release: split-frame bookmark tree with live preview, import of browser bookmark exports, standalone interactive `bookmarks.html` export |
+| 1.1.0 | 2026-11-18 | Toolbar and URL-bar controls (Back, Home, Bookmark, Go), bookmark properties editor, cloud-folder sync, pop-out option, updated icon set, iOS frame-navigation fix |
+| 1.2.0 | 2026-11-24 | Help button, smoother divider dragging, toolbar and mobile polish |
+| 1.3.0 | 2026-12-06 | Help page (`help.html`), mobile display fixes |
+| 1.4.0 | 2026-12-07 | README and SEO for `weblinks.html` and `help.html` (structured data, Open Graph, FAQ) |
+| 1.5.0 | 2026-12-23 | Version tracking with `VERSION`; web manifest and icons; Android APK (`weblinks.apk`); iOS wrapper project; self-host installers (`INSTALL.sh` / `INSTALL.ps1`) |
+
+Earlier versions are reconstructed from the repository history before versioning was introduced; 1.5.0 is the first release with an explicit `VERSION` file.
+
+## Android app
+
+`weblinks.apk` in this folder is an Android Trusted Web Activity (TWA) that opens the live app at <https://radius.center/weblinks/weblinks.html> full screen. It is versioned with the web app: `versionName` = `VERSION`, `versionCode` = `major*10000 + minor*100 + patch` (1.5.0 → 10500).
+
+The build project lives in the sibling folder `../weblinks-android/` (kept out of this public repo because it holds the signing keystore). To repackage after a web update: bump `VERSION`, then run `../weblinks-android/build-apk.sh` from Git Bash — it regenerates the TWA project, builds, aligns and signs the APK, verifies the signature, refreshes `../weblinks-android/assetlinks.json` and copies the new `weblinks.apk` here. Publish `manifest.json`, `icons/` and `weblinks.apk` with the web files. The certificate SHA-256 in `../weblinks-android/assetlinks.json` must be listed in `https://radius.center/.well-known/assetlinks.json` (merged alongside any existing entries) so Android opens the app standalone instead of in a browser tab.
+
+To install: open <https://radius.center/weblinks/weblinks.apk> on the phone, or `adb install -r weblinks.apk`.
+
+## iOS app
+
+`.ipa` files can only be built on macOS with Xcode. The sibling folder `../weblinks-ios/` holds a WKWebView wrapper project (XcodeGen + Swift) that loads the live app full screen. On a Mac, run `../weblinks-ios/build-ipa.sh` (requires Xcode, XcodeGen, and an Apple Developer Team ID) to produce `weblinks.ipa` here with the same version and build number scheme (currently 1.5.0, build 10500). `weblinks.ipa` is added to this folder once it has been built on a Mac. On iPhone and iPad the web app can also be installed straight from Safari via **Share → Add to Home Screen** (it ships `manifest.json` and `icons/`).
+
+## Self-host installer
+
+`INSTALL.sh` (macOS and Linux) and `INSTALL.ps1` (Windows, run in PowerShell as Administrator) install the latest release from GitHub into a local web server folder named `weblinks`:
+
+- Detects the OS and package manager, checks the pre-requirements — Git and a web server (Apache or Nginx on macOS/Linux, IIS on Windows; the app is static and needs no Node.js, PHP or database) — offers to install anything missing, and offers optional upgrades to the latest stable versions.
+- Clones <https://github.com/bumpper/WebLinks-TreeView> at the latest commit (push new releases before running it) and copies the app files into `<web root>/weblinks`.
+- `./INSTALL.sh --dry-run` or `.\INSTALL.ps1 -DryRun` shows what would happen without changing anything; `--yes` / `-Yes` accepts all prompts.
 
 ## License
 
