@@ -1,0 +1,19 @@
+{
+  "name": "WebLinks — Bookmark Tree",
+  "short_name": "WebLinks",
+  "description": "Turn your browser's exported bookmarks into a searchable folder tree and save them as one interactive HTML file.",
+  "id": "./",
+  "start_url": "./weblinks.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f0f0f0",
+  "theme_color": "#0078d4",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

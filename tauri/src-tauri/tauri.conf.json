@@ -1,17 +1,16 @@
 {
   "$schema": "https://schema.tauri.app/config/2.0",
-  "productName": "Magic8Ball",
-  "version": "1.0.0",
-  "identifier": "center.radius.magic8ball",
+  "productName": "WebLinks",
+  "version": "1.5.0",
+  "identifier": "center.radius.weblinks",
   "build": {
     "beforeDevCommand": "",
     "beforeBuildCommand": "",
-    "devUrl": "../src",
     "frontendDist": "../src"
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis", "deb", "rpm", "dmg", "app"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -28,8 +27,10 @@
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installMode": "perUser",
-        "languages": ["en-US"],
+        "installMode": "currentUser",
+        "languages": [
+          "en-US"
+        ],
         "displayLanguageSelector": false
       }
     },
@@ -53,28 +54,24 @@
     "externalBin": [],
     "copyright": "Copyright © 2025 Radius.Center",
     "category": "Utility",
-    "shortDescription": "Magic 8 Ball - Mystical Answer Oracle",
-    "longDescription": "Ask any question and shake the Magic 8 Ball for mystical answers! Get instant guidance with 20 classic responses including positive, negative, and neutral predictions. Perfect for decision making and fun."
+    "shortDescription": "WebLinks Bookmark TreeView",
+    "longDescription": "Turn your browser's exported bookmarks into a searchable folder tree, browse them beside a live preview, and save everything as one interactive, self-contained HTML page you can open offline or host on your own website. Works fully offline with no account and no server."
   },
   "app": {
     "windows": [
       {
-        "title": "Magic 8 Ball",
-        "width": 800,
+        "title": "WebLinks",
+        "width": 1280,
         "height": 800,
         "resizable": true,
         "fullscreen": false,
         "center": true,
-        "minWidth": 600,
+        "minWidth": 800,
         "minHeight": 600
       }
     ],
     "security": {
-      "csp": null,
-      "assetProtocol": {
-        "enable": true,
-        "scope": ["**"]
-      }
+      "csp": null
     }
   }
 }

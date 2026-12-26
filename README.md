@@ -25,6 +25,7 @@ Current version: **1.5.0** — see [Version history](#version-history) and the [
 - **Private by default** &mdash; everything stays in your browser unless you save or sync a file.
 - **Android app** &mdash; `weblinks.apk` packages the live site as a Trusted Web Activity (see [Android app](#android-app))
 - **iOS app** &mdash; the gitignored `weblinks-ios/` project wraps the live site in a WKWebView for building `weblinks.ipa` on macOS (see [iOS app](#ios-app))
+- **Desktop app** &mdash; Tauri 2 builds for Windows (`weblinks.exe`, `weblinks-arm64.exe`), Linux (`weblinks`, `weblinks.deb`, `weblinks.rpm` and their `-arm64` counterparts) and macOS (`weblinks.dmg`, `weblinks-arm64.dmg`, built on a Mac), saved in this folder next to `weblinks.html` (see [Desktop app](#desktop-app))
 - **Self-host installer** &mdash; `INSTALL.sh` (macOS/Linux) and `INSTALL.ps1` (Windows) fetch the latest version from GitHub into a local web server (see [Self-host installer](#self-host-installer))
 
 ## Quick start
@@ -89,10 +90,14 @@ Some sites forbid being displayed inside another page; if a preview stays blank,
 | `VERSION` | Current version number (source of truth) |
 | `manifest.json`, `icons/` | Web app manifest and icons (PWA, Android and iOS wrappers) |
 | `weblinks.apk` | Android app (Trusted Web Activity) |
+| `weblinks.exe`, `weblinks-arm64.exe` | Windows desktop apps (standalone x64 and ARM64 executables) |
+| `weblinks`, `weblinks.deb`, `weblinks.rpm` | Linux desktop app (x64 binary, Debian and RPM packages) |
+| `weblinks-arm64`, `weblinks-arm64.deb`, `weblinks-arm64.rpm` | Linux desktop app (ARM64 binary, Debian and RPM packages) |
+| `tauri/` | Tauri 2 desktop wrapper: config, icons, sync and build scripts |
 | `INSTALL.sh`, `INSTALL.ps1` | Self-host installers for macOS/Linux and Windows |
 | `img/` | Icons and screenshots used by the app |
 
-The packaging build projects live inside this folder but are gitignored so they stay out of the public repo: `weblinks-android/` (TWA generator, Gradle build, signing keystore) and `weblinks-ios/` (WKWebView Xcode project for macOS).
+The packaging build projects live inside this folder but are gitignored so they stay out of the public repo: `weblinks-android/` (TWA generator, Gradle build, signing keystore) and `weblinks-ios/` (WKWebView Xcode project for macOS). The Tauri project in `tauri/` is tracked in the repo; macOS disk images (`weblinks.dmg`, `weblinks-arm64.dmg`) are built on a Mac and added to this folder when ready (no placeholder files are kept).
 
 ## Development
 
@@ -116,6 +121,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 2. The **Current version** line at the top of this README (`Current version: **X.Y.Z**`) and a new row in the version history table
 3. The version badge at the top of `help.html`, the `app-version` meta tags in `weblinks.html` and `help.html`, and `softwareVersion` in the `weblinks.html` JSON-LD
 4. The Android `versionName` / `versionCode` (via `weblinks-android/build-apk.sh`, which reads `VERSION`) and the iOS build (via `weblinks-ios/build-ipa.sh` on macOS)
+5. The desktop apps: run `tauri/scripts/sync-web.sh` and rebuild the Tauri binaries so they stay in sync (see [Desktop app](#desktop-app))
 
 | Version | Date | Changes |
 | --- | --- | --- |
@@ -124,7 +130,7 @@ Versioning is semantic (`MAJOR.MINOR.PATCH`): new features bump the minor versio
 | 1.2.0 | 2026-11-24 | Help button, smoother divider dragging, toolbar and mobile polish |
 | 1.3.0 | 2026-12-06 | Help page (`help.html`), mobile display fixes |
 | 1.4.0 | 2026-12-07 | README and SEO for `weblinks.html` and `help.html` (structured data, Open Graph, FAQ) |
-| 1.5.0 | 2026-12-23 | Version tracking with `VERSION`; web manifest and icons; Android APK (`weblinks.apk`); iOS wrapper project; self-host installers (`INSTALL.sh` / `INSTALL.ps1`) |
+| 1.5.0 | 2026-12-23 | Version tracking with `VERSION`; web manifest and icons; Android APK (`weblinks.apk`); iOS wrapper project; self-host installers (`INSTALL.sh` / `INSTALL.ps1`); desktop apps built with Tauri 2.13.1 for Windows, Linux and macOS |
 
 Earlier versions are reconstructed from the repository history before versioning was introduced; 1.5.0 is the first release with an explicit `VERSION` file.
 
@@ -139,6 +145,27 @@ To install: open <https://radius.center/weblinks/weblinks.apk> on the phone, or 
 ## iOS app
 
 `.ipa` files can only be built on macOS with Xcode, so the build is skipped on Windows/Linux. The gitignored `weblinks-ios/` folder holds a checked-in Xcode project (a Swift WKWebView wrapper) that loads the live app full screen and hands bookmark exports (such as "Download bookmarks.html") to the iOS share sheet. On a Mac, run `weblinks-ios/build-ipa.sh` (requires Xcode; no XcodeGen needed) to produce `weblinks.ipa` here with the same version and build number scheme (currently 1.5.0, build 10500). The script builds an unsigned device IPA; sign it with Xcode or a sideloading tool to install. `weblinks.ipa` is added to this folder once it has been built on a Mac. On iPhone and iPad the web app can also be installed straight from Safari via **Share → Add to Home Screen** (it ships `manifest.json` and `icons/`).
+
+## Desktop app
+
+The tracked `tauri/` folder wraps the web app in a Tauri 2 desktop shell (`@tauri-apps/cli` 2.13.1, Rust crates `tauri` 2.13.1 and `tauri-build` 2.8.1). The native binary embeds a copy of the web files, so the desktop apps work offline. The version fields in `tauri/package.json`, `tauri/package-lock.json`, `tauri/src-tauri/Cargo.toml`, `tauri/src-tauri/Cargo.lock` and `tauri/src-tauri/tauri.conf.json` are synced from `VERSION`.
+
+The built desktop apps are saved in this folder, next to `weblinks.html`:
+
+| OS | Architecture | Files |
+| --- | --- | --- |
+| Windows | x64 / ARM64 | `weblinks.exe`, `weblinks-arm64.exe` (standalone executables, no installer) |
+| Linux | x64 / ARM64 | `weblinks`, `weblinks.deb`, `weblinks.rpm` / `weblinks-arm64`, `weblinks-arm64.deb`, `weblinks-arm64.rpm` |
+| macOS | Intel / Apple Silicon | `weblinks.dmg`, `weblinks-arm64.dmg` (built on a Mac; added when ready) |
+
+After every web-app update, bump `VERSION`, run `tauri/scripts/sync-web.sh` to refresh the embedded copy and all Tauri version fields, then rebuild:
+
+1. **Windows x64** &mdash; `npm run build:windows` in `tauri/` (standalone exe), copy `src-tauri/target/release/weblinks.exe` here as `weblinks.exe`.
+2. **Windows ARM64** &mdash; `npm run build:windows:arm64` with the ARM64 `LIB` / linker environment variables described in `tauri/README.md`, copy `src-tauri/target/aarch64-pc-windows-msvc/release/weblinks.exe` here as `weblinks-arm64.exe`.
+3. **Linux x64 + ARM64** &mdash; `./scripts/build-linux-vps.sh` in `tauri/` builds both architectures in the VPS Docker container and writes all six Linux files here (`weblinks*` and `weblinks-arm64*`).
+4. **macOS** &mdash; on a Mac, `npm run build:macos:x64` and `npm run build:macos:arm64` (or `npm run build:macos:universal`), then copy the disk images here as `weblinks.dmg` and `weblinks-arm64.dmg`.
+
+Full prerequisites, the VPS container details and the ARM64 toolchain setup are in [tauri/README.md](tauri/README.md). The desktop executables and packages are release downloads for desktop users and are not needed to host the web app.
 
 ## Self-host installer
 
